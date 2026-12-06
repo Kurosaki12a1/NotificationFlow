@@ -1,0 +1,89 @@
+name: Release Workflow Demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release Version (e.g. 1.6.0)"
+        type: string
+        required: true
+        default: "1.6.0"
+
+      environment:
+        description: "Target Environment"
+        type: choice
+        required: true
+        default: "Release"
+        options:
+          - Release
+          - Staging
+
+      recipients:
+        description: "Notification Emails (comma-separated)"
+        type: string
+        required: true
+        default: "pm@example.com,qa@example.com"
+
+      enable_upload:
+        description: "Upload Release Package to Portal"
+        type: boolean
+        default: true
+
+      send_notification:
+        description: "Send Email Notification"
+        type: boolean
+        default: true
+
+jobs:
+  release-demo:
+    name: Create Release File & Summary
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate Sample TXT File
+        env:
+          VERSION: ${{ inputs.version }}
+          ENV_NAME: ${{ inputs.environment }}
+          RECIPIENTS: ${{ inputs.recipients }}
+          ENABLE_UPLOAD: ${{ inputs.enable_upload }}
+          SEND_NOTIFY: ${{ inputs.send_notification }}
+        run: |
+          mkdir -p output
+          cat <<EOF > "output/release-v${VERSION}.txt"
+          Release Version : ${VERSION}
+          Environment     : ${ENV_NAME}
+          Recipients      : ${RECIPIENTS}
+          Upload Enabled  : ${ENABLE_UPLOAD}
+          Send Email      : ${SEND_NOTIFY}
+
+          Notes:
+          - Sample item 1: General performance improvement
+          - Sample item 2: UI bug fix
+          EOF
+
+          cat "output/release-v${VERSION}.txt"
+
+      - name: Upload TXT Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-file-v${{ inputs.version }}
+          path: output/*.txt
+
+      - name: Write Summary
+        env:
+          VERSION: ${{ inputs.version }}
+          ENV_NAME: ${{ inputs.environment }}
+          RECIPIENTS: ${{ inputs.recipients }}
+          ENABLE_UPLOAD: ${{ inputs.enable_upload }}
+          SEND_NOTIFY: ${{ inputs.send_notification }}
+        run: |
+          cat <<EOF >> "$GITHUB_STEP_SUMMARY"
+          ## Release Demo Summary
+
+          | Field | Value |
+          | --- | --- |
+          | **Version** | \`${VERSION}\` |
+          | **Environment** | \`${ENV_NAME}\` |
+          | **Recipients** | ${RECIPIENTS} |
+          | **Upload Enabled** | \`${ENABLE_UPLOAD}\` |
+          | **Send Email** | \`${SEND_NOTIFY}\` |
+          EOF
