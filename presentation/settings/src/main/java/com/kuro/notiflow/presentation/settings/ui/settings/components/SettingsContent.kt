@@ -127,10 +127,18 @@ internal fun SettingsContent(
                 ) {
                     AboutAppSection(
                         onOpenGit = {
-                            uriHandler.openUri(Constants.App.GITHUB_URI)
+                            runCatching {
+                                uriHandler.openUri(Constants.App.GITHUB_URI)
+                            }.onFailure { ex ->
+                                AppLog.e(TAG, "Failed to open GitHub URI", ex)
+                            }
                         },
                         onOpenIssues = {
-                            uriHandler.openUri(Constants.App.ISSUES_URI)
+                            runCatching {
+                                uriHandler.openUri(Constants.App.ISSUES_URI)
+                            }.onFailure { ex ->
+                                AppLog.e(TAG, "Failed to open issues URI", ex)
+                            }
                         },
                     )
                 }

@@ -15,7 +15,9 @@ import java.time.ZoneId
  * @return The string value if present and non-null, or empty String otherwise.
  */
 fun Bundle.string(key: String): String {
-    return if (containsKey(key)) getString(key) ?: "" else ""
+    return runCatching {
+        if (containsKey(key)) getString(key) ?: "" else ""
+    }.getOrDefault("")
 }
 
 /**
@@ -26,7 +28,9 @@ fun Bundle.string(key: String): String {
  * @return The CharSequence value as a string if present and non-null, or empty String otherwise.
  */
 fun Bundle.charSequenceToString(key: String): String {
-    return if (containsKey(key)) getCharSequence(key)?.toString() ?: "" else ""
+    return runCatching {
+        if (containsKey(key)) getCharSequence(key)?.toString() ?: "" else ""
+    }.getOrDefault("")
 }
 
 /**

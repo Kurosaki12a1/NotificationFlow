@@ -9,7 +9,6 @@ import com.kuro.notiflow.domain.utils.wrap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.apache.poi.poifs.filesystem.FileMagic
-import java.io.ByteArrayInputStream
 import javax.inject.Inject
 
 class NotificationImportRepositoryImpl @Inject constructor(
@@ -21,14 +20,18 @@ class NotificationImportRepositoryImpl @Inject constructor(
         withContext(Dispatchers.IO) {
             wrap {
                 AppLog.i(TAG, "importNotifications uri=$uriString")
-                fileReader.openInputStream(uriString)?.use { input ->
-                    val bytes = input.readBytes()
-                    if (bytes.isEmpty()) return@wrap emptyList()
-                    val magic = FileMagic.valueOf(ByteArrayInputStream(bytes))
+                fileReader.openInputStream(uriString)?.use { rawInput ->
+                    val bufferedInput = FileMagic.prepareToCheckMagic(rawInput)
+                    bufferedInput.mark(1)
+                    val firstByte = bufferedInput.read()
+                    if (firstByte == -1) return@wrap emptyList()
+                    bufferedInput.reset()
+
+                    val magic = FileMagic.valueOf(bufferedInput)
                     when (magic) {
                         FileMagic.OLE2, FileMagic.OOXML ->
-                            excelImporter.import(ByteArrayInputStream(bytes))
-                        else -> csvImporter.import(ByteArrayInputStream(bytes))
+                            excelImporter.import(bufferedInput)
+                        else -> csvImporter.import(bufferedInput)
                     }
                 } ?: error("Failed to open import input stream")
             }

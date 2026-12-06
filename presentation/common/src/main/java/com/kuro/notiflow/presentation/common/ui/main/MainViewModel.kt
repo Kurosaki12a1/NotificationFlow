@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -34,7 +35,7 @@ class MainViewModel @Inject constructor(
         AppLog.d(TAG, "initState")
         viewModelScope.launch(Dispatchers.IO) {
             loadSettingsUseCase().collectLatest { settings ->
-                _state.value = _state.value.copy(settingsModel = settings)
+                _state.update { it.copy(settingsModel = settings) }
             }
         }
     }
@@ -42,7 +43,12 @@ class MainViewModel @Inject constructor(
     private fun runAutoClear() {
         AppLog.i(TAG, "runAutoClear")
         viewModelScope.launch(Dispatchers.IO) {
-            autoClearNotificationsUseCase()
+            try {
+                autoClearNotificationsUseCase()
+            } catch (ex: Exception) {
+                ex.throwIfCancellation()
+                AppLog.e(TAG, "Auto clear notifications failed", ex)
+            }
         }
     }
 
@@ -50,7 +56,7 @@ class MainViewModel @Inject constructor(
         AppLog.d(TAG, "observeFirstLaunch")
         viewModelScope.launch(Dispatchers.IO) {
             onboardingUseCase.isFirstLaunch.collectLatest { isFirst ->
-                _state.value = _state.value.copy(isFirstLaunch = isFirst)
+                _state.update { it.copy(isFirstLaunch = isFirst) }
             }
         }
     }

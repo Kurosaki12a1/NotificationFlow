@@ -40,7 +40,7 @@ class ImportNotificationsUseCaseTest {
 
         assertTrue(result.isFailure)
         assertEquals(error, result.exceptionOrNull())
-        coVerify(exactly = 0) { notificationRepository.addNotifications(any()) }
+        coVerify(exactly = 0) { notificationRepository.addNotifications(any(), any()) }
     }
 
     @Test
@@ -54,7 +54,7 @@ class ImportNotificationsUseCaseTest {
 
         assertTrue(result.isSuccess)
         assertEquals(0, result.getOrNull())
-        coVerify(exactly = 0) { notificationRepository.addNotifications(any()) }
+        coVerify(exactly = 0) { notificationRepository.addNotifications(any(), any()) }
     }
 
     @Test
@@ -85,13 +85,13 @@ class ImportNotificationsUseCaseTest {
             appDataRepository.notificationFilterSettings
         } returns flowOf(NotificationFilterSettings())
         coEvery { importRepository.importNotifications("content://test") } returns Result.success(notifications)
-        coEvery { notificationRepository.addNotifications(notifications) } returns Unit
+        coEvery { notificationRepository.addNotifications(notifications, false) } returns Unit
 
         val result = useCase("content://test")
 
         assertTrue(result.isSuccess)
         assertEquals(notifications.size, result.getOrNull())
-        coVerify(exactly = 1) { notificationRepository.addNotifications(notifications) }
+        coVerify(exactly = 1) { notificationRepository.addNotifications(notifications, false) }
     }
 
     @Test
@@ -147,7 +147,7 @@ class ImportNotificationsUseCaseTest {
             )
         )
         coEvery { importRepository.importNotifications("content://test") } returns Result.success(notifications)
-        coEvery { notificationRepository.addNotifications(listOf(notifications[1])) } returns Unit
+        coEvery { notificationRepository.addNotifications(listOf(notifications[1]), false) } returns Unit
 
         val result = useCase("content://test", skipBlockedPackages = true)
 
@@ -156,7 +156,7 @@ class ImportNotificationsUseCaseTest {
         coVerify(exactly = 1) {
             notificationRepository.addNotifications(match {
                 it.size == 1 && it.first().packageName == "com.allowed"
-            })
+            }, false)
         }
     }
 }

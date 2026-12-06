@@ -65,16 +65,23 @@ class NotificationRepositoryImpl @Inject constructor(
         dataSource.addNotification(toAutoBookmarkEntity(notification, bookmarkRules))
     }
 
-    override suspend fun addNotifications(notifications: List<NotificationModel>) {
-        AppLog.i(TAG, "addNotifications: ${notifications.size}")
-        val notificationFilterSettings = appDataRepository.notificationFilterSettings.first()
-        val allowedNotifications = notifications.filter { notification ->
-            allows(notificationFilterSettings, notification.packageName)
+    override suspend fun addNotifications(
+        notifications: List<NotificationModel>,
+        applyPackageFilter: Boolean
+    ) {
+        AppLog.i(TAG, "addNotifications: ${notifications.size} filter=$applyPackageFilter")
+        val targetNotifications = if (applyPackageFilter) {
+            val notificationFilterSettings = appDataRepository.notificationFilterSettings.first()
+            notifications.filter { notification ->
+                allows(notificationFilterSettings, notification.packageName)
+            }
+        } else {
+            notifications
         }
-        if (allowedNotifications.isEmpty()) return
+        if (targetNotifications.isEmpty()) return
         val bookmarkRules = bookmarkRuleDataSource.getEnabledRules()
         dataSource.addNotifications(
-            allowedNotifications.map { notification ->
+            targetNotifications.map { notification ->
                 toAutoBookmarkEntity(notification, bookmarkRules)
             }
         )

@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -62,9 +63,11 @@ internal class NotificationFiltersViewModel @Inject constructor(
     }
 
     private fun loadInstalledApps() {
-        viewModelScope.launch(Dispatchers.IO) {
-            installedApps = runCatching { fetchInstalledAppsUseCase() }
-                .getOrDefault(emptyList())
+        viewModelScope.launch {
+            installedApps = withContext(Dispatchers.IO) {
+                runCatching { fetchInstalledAppsUseCase() }
+                    .getOrDefault(emptyList())
+            }
             areInstalledAppsLoaded = true
             syncState()
         }

@@ -1,10 +1,34 @@
 package com.kuro.notiflow.data.data_source.entity
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.kuro.notiflow.domain.Constants
 
-@Entity(tableName = Constants.Database.NOTIFICATION_TABLE)
+@Entity(
+    tableName = Constants.Database.NOTIFICATION_TABLE,
+    indices = [
+        Index(
+            name = Constants.Database.INDEX_NOTIFICATION_PACKAGE_POST_TIME,
+            value = [
+                Constants.Database.COLUMN_NOTIFICATION_PACKAGE_NAME,
+                Constants.Database.COLUMN_NOTIFICATION_POST_TIME
+            ]
+        ),
+        Index(
+            name = Constants.Database.INDEX_NOTIFICATION_POST_TIME,
+            value = [Constants.Database.COLUMN_NOTIFICATION_POST_TIME]
+        ),
+        Index(
+            name = Constants.Database.INDEX_NOTIFICATION_IS_BOOKMARKED,
+            value = [Constants.Database.COLUMN_NOTIFICATION_IS_BOOKMARKED]
+        ),
+        Index(
+            name = Constants.Database.INDEX_NOTIFICATION_IS_READ,
+            value = [Constants.Database.COLUMN_NOTIFICATION_IS_READ]
+        )
+    ]
+)
 data class NotificationEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0L,

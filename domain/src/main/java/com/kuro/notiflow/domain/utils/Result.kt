@@ -1,5 +1,6 @@
 package com.kuro.notiflow.domain.utils
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
@@ -7,6 +8,8 @@ import kotlinx.coroutines.flow.flow
 suspend fun <T> wrap(block: suspend () -> T): Result<T> {
     return try {
         Result.success(block.invoke())
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         e.printStackTrace()
         Result.failure(e)

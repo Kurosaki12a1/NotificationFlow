@@ -35,6 +35,7 @@ class NotificationExcelImporter @Inject constructor() : NotificationImporter {
         // WorkbookFactory.create handles both .xls and .xlsx formats.
         // The 'use' statement ensures the workbook is closed automatically.
         WorkbookFactory.create(inputStream).use { workbook ->
+            if (workbook.numberOfSheets == 0) return emptyList()
             // Assume the data is on the first sheet.
             val sheet = workbook.getSheetAt(0) ?: return emptyList()
             val headerRow = sheet.getRow(sheet.firstRowNum) ?: return emptyList()

@@ -47,7 +47,7 @@ internal fun NotificationDetailsScreen(
     val navigator = LocalNavigator.current
     val dialogController = LocalDialogController.current
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(notificationId) {
         viewModel.getNotification(notificationId)
     }
 

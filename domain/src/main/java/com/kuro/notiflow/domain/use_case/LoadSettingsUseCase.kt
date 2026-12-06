@@ -12,6 +12,7 @@ class LoadSettingsUseCase @Inject constructor(
 ) {
     operator fun invoke(): Flow<SettingsModel> = flow {
         repository.fetchAllSettings().collectAndHandle(
+            onFailure = { emit(SettingsModel()) },
             onSuccess = { newSettings -> emit(newSettings ?: SettingsModel()) }
         )
     }

@@ -17,6 +17,7 @@ import com.kuro.notiflow.data.data_source.settings.SettingsLocalDataSource
 import com.kuro.notiflow.data.data_source.settings.SettingsLocalDataSourceImpl
 import com.kuro.notiflow.data.data_source.migration.Migration_1_2
 import com.kuro.notiflow.data.data_source.migration.Migration_2_3
+import com.kuro.notiflow.data.data_source.migration.Migration_3_4
 import com.kuro.notiflow.domain.Constants
 import com.kuro.notiflow.domain.utils.TimeProvider
 import dagger.Module
@@ -47,6 +48,7 @@ object DatabaseModule {
             })
             .addMigrations(Migration_1_2)
             .addMigrations(Migration_2_3)
+            .addMigrations(Migration_3_4)
             .build()
     }
 
