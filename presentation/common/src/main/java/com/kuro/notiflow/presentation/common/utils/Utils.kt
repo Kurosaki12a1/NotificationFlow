@@ -7,6 +7,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import com.kuro.notiflow.domain.Constants
+import com.kuro.notiflow.domain.utils.AppLog
 import com.kuro.notiflow.presentation.common.R as CommonR
 
 object Utils {
@@ -99,10 +100,16 @@ object Utils {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, text)
         }
-        context.startActivity(
-            Intent.createChooser(shareIntent, chooserTitle)
-        )
+        runCatching {
+            context.startActivity(
+                Intent.createChooser(shareIntent, chooserTitle)
+            )
+        }.onFailure { ex ->
+            AppLog.e(TAG, "Failed to share text", ex)
+        }
     }
+
+    private const val TAG = "Utils"
 
     /**
      * Formats whole-number counters using the active locale grouping separators.

@@ -28,6 +28,19 @@ object Constants {
         const val COLUMN_RULE_MATCH_FIELD = "matchField"
         const val COLUMN_RULE_MATCH_TYPE = "matchType"
         const val COLUMN_RULE_IS_ENABLED = "isEnabled"
+        const val COLUMN_NOTIFICATION_PACKAGE_NAME = "packageName"
+        const val COLUMN_NOTIFICATION_POST_TIME = "postTime"
+        const val COLUMN_NOTIFICATION_IS_READ = "isRead"
+        const val COLUMN_NOTIFICATION_IS_BOOKMARKED = "isBookmarked"
+
+        const val INDEX_NOTIFICATION_PACKAGE_POST_TIME =
+            "index_${NOTIFICATION_TABLE}_${COLUMN_NOTIFICATION_PACKAGE_NAME}_${COLUMN_NOTIFICATION_POST_TIME}"
+        const val INDEX_NOTIFICATION_POST_TIME =
+            "index_${NOTIFICATION_TABLE}_${COLUMN_NOTIFICATION_POST_TIME}"
+        const val INDEX_NOTIFICATION_IS_BOOKMARKED =
+            "index_${NOTIFICATION_TABLE}_${COLUMN_NOTIFICATION_IS_BOOKMARKED}"
+        const val INDEX_NOTIFICATION_IS_READ =
+            "index_${NOTIFICATION_TABLE}_${COLUMN_NOTIFICATION_IS_READ}"
 
         const val INIT_SETTINGS_SQL =
             "INSERT INTO $SETTINGS_TABLE (" +

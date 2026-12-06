@@ -50,7 +50,11 @@ internal fun SettingsScreen(
         onDataManagementClick = { navigator.navigateTo(Screen.DataManagement) },
         isNotificationListenerEnabled = isNotificationListenerEnabled.value,
         onNotificationListenerClick = {
-            context.startActivity(PermissionUtils.notificationListenerSettingsIntent())
+            runCatching {
+                context.startActivity(PermissionUtils.notificationListenerSettingsIntent())
+            }.onFailure { ex ->
+                AppLog.e(TAG, "Failed to open notification listener settings", ex)
+            }
         },
         onNotificationFiltersClick = {
             AppLog.d(TAG, "openNotificationFilters")

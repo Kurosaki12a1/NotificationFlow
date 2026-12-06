@@ -23,7 +23,9 @@ class ImportNotificationsUseCase @Inject constructor(
             when (settings.mode) {
                 NotificationFilterMode.BLOCK_LIST ->
                     imported.filterNot { it.packageName in settings.packageNames }
-                else -> imported
+                NotificationFilterMode.ALLOW_LIST ->
+                    imported.filter { it.packageName in settings.packageNames }
+                NotificationFilterMode.ALLOW_ALL -> imported
             }
         } else {
             imported
@@ -31,7 +33,7 @@ class ImportNotificationsUseCase @Inject constructor(
         if (filtered.isEmpty()) {
             return Result.success(0)
         }
-        notificationRepository.addNotifications(filtered)
+        notificationRepository.addNotifications(filtered, applyPackageFilter = false)
         return Result.success(filtered.size)
     }
 }

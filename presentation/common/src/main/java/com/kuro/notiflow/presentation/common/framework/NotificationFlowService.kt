@@ -1,6 +1,7 @@
 package com.kuro.notiflow.presentation.common.framework
 
 import android.app.Notification
+import android.graphics.drawable.Icon
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import androidx.annotation.StringRes
@@ -10,9 +11,10 @@ import com.kuro.notiflow.domain.models.notifications.NotificationFilterMode
 import com.kuro.notiflow.domain.models.notifications.NotificationModel
 import com.kuro.notiflow.domain.utils.AppLog
 import com.kuro.notiflow.presentation.common.extensions.charSequenceToString
-import com.kuro.notiflow.presentation.common.extensions.string
 import dagger.hilt.android.AndroidEntryPoint
 import jakarta.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,7 +36,11 @@ class NotificationFlowService : NotificationListenerService() {
     @Inject
     lateinit var appDataRepository: AppDataRepository
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        AppLog.e(TAG, "Unhandled error in NotificationFlowService coroutine", throwable)
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO + exceptionHandler)
 
     override fun onListenerConnected() {
         super.onListenerConnected()
@@ -44,35 +50,64 @@ class NotificationFlowService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification?, rankingMap: RankingMap?) {
         super.onNotificationPosted(sbn, rankingMap)
         if (sbn == null) return
+        val model = extractNotificationModel(sbn, rankingMap) ?: return
         scope.launch {
-            if (!allowsPackage(sbn.packageName)) {
-                AppLog.d(TAG, "skipBlocked pkg=${sbn.packageName}")
-                return@launch
+            try {
+                if (!allowsPackage(model.packageName)) {
+                    AppLog.d(TAG, "skipBlocked pkg=${model.packageName}")
+                    return@launch
+                }
+                repository.addNotification(model)
+            } catch (ex: CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                AppLog.e(TAG, "Failed to persist notification pkg=${model.packageName}", ex)
             }
+        }
+    }
+
+    private fun extractNotificationModel(
+        sbn: StatusBarNotification,
+        rankingMap: RankingMap?
+    ): NotificationModel? {
+        return try {
+            val notification = sbn.notification ?: return null
+            val packageName = sbn.packageName ?: return null
             val priorityNotification = Ranking()
             rankingMap?.getRanking(sbn.key, priorityNotification)
-            val extras = sbn.notification.extras
-            val model = NotificationModel(
-                packageName = sbn.packageName,
-                title = extras.string(Notification.EXTRA_TITLE),
-                text = extras.charSequenceToString(Notification.EXTRA_TEXT),
-                subText = extras.charSequenceToString(Notification.EXTRA_SUB_TEXT),
-                bigText = extras.charSequenceToString(Notification.EXTRA_BIG_TEXT),
-                summaryText = extras.charSequenceToString(Notification.EXTRA_SUMMARY_TEXT),
-                infoText = extras.charSequenceToString(Notification.EXTRA_INFO_TEXT),
-                textLines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
-                    ?.joinToString("\n")?.map { it.toString() },
+            val extras = notification.extras
+            val textLines = runCatching {
+                extras?.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+                    ?.map { it.toString() }
+            }.getOrNull()
+            val smallIcon = notification.smallIcon
+            val smallIconResId = if (smallIcon != null && smallIcon.type == Icon.TYPE_RESOURCE) {
+                runCatching { smallIcon.resId }.getOrNull()
+            } else {
+                null
+            }
+            NotificationModel(
+                packageName = packageName,
+                title = extras?.charSequenceToString(Notification.EXTRA_TITLE).orEmpty(),
+                text = extras?.charSequenceToString(Notification.EXTRA_TEXT).orEmpty(),
+                subText = extras?.charSequenceToString(Notification.EXTRA_SUB_TEXT).orEmpty(),
+                bigText = extras?.charSequenceToString(Notification.EXTRA_BIG_TEXT).orEmpty(),
+                summaryText = extras?.charSequenceToString(Notification.EXTRA_SUMMARY_TEXT).orEmpty(),
+                infoText = extras?.charSequenceToString(Notification.EXTRA_INFO_TEXT).orEmpty(),
+                textLines = textLines,
                 postTime = sbn.postTime,
                 priority = priorityNotification.importance,
-                category = getString(mapSystemCategory(sbn.notification.category)),
-                smallIconResId = sbn.notification.smallIcon.resId,
+                category = getString(mapSystemCategory(notification.category)),
+                smallIconResId = smallIconResId,
                 iconBase64 = null,
                 groupKey = sbn.groupKey,
-                channelId = sbn.notification.channelId,
+                channelId = notification.channelId,
                 isRead = false,
                 isBookmarked = false
             )
-            repository.addNotification(model)
+        } catch (ex: Exception) {
+            AppLog.e(TAG, "Failed to extract notification pkg=${sbn.packageName}", ex)
+            null
         }
     }
 

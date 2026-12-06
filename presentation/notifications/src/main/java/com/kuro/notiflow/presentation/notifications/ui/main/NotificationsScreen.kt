@@ -24,6 +24,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
 import com.kuro.notiflow.domain.utils.AppLog
 import com.kuro.notiflow.navigation.model.Screen
 import com.kuro.notiflow.presentation.common.ui.local.LocalNavigator
@@ -94,7 +95,7 @@ internal fun NotificationsScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        items(data.itemCount, key = { data[it]?.id ?: 0L }) { index ->
+        items(count = data.itemCount, key = data.itemKey { it.id }) { index ->
             val item = data[index]
             if (item != null) {
                 NotificationSwipeToDelete(

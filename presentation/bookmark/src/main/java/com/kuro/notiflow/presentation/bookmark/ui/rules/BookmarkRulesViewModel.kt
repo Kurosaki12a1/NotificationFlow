@@ -53,8 +53,13 @@ class BookmarkRulesViewModel @Inject constructor(
 
     private fun loadAvailableApps() {
         viewModelScope.launch(Dispatchers.IO) {
-            val apps = fetchBookmarkRuleAppsUseCase()
-            _state.update { current -> current.copy(availableApps = apps) }
+            try {
+                val apps = fetchBookmarkRuleAppsUseCase()
+                _state.update { current -> current.copy(availableApps = apps) }
+            } catch (ex: Exception) {
+                ex.throwIfCancellation()
+                AppLog.e(TAG, "Load bookmark rule apps failed", ex)
+            }
         }
     }
 
@@ -89,6 +94,7 @@ class BookmarkRulesViewModel @Inject constructor(
         _state.update { current ->
             current.copy(
                 editingRuleId = rule.id,
+                editingRuleIsEnabled = rule.isEnabled,
                 selectedApp = selectedApp,
                 keyword = rule.keyword,
                 matchField = rule.matchField,
@@ -126,7 +132,8 @@ class BookmarkRulesViewModel @Inject constructor(
                         packageName = currentState.selectedApp?.packageName,
                         keyword = currentState.keyword,
                         matchField = currentState.matchField,
-                        matchType = currentState.matchType
+                        matchType = currentState.matchType,
+                        isEnabled = if (isEditing) currentState.editingRuleIsEnabled else true
                     )
                 )
                 _events.emit(
@@ -220,6 +227,7 @@ class BookmarkRulesViewModel @Inject constructor(
         _state.update { current ->
             current.copy(
                 editingRuleId = null,
+                editingRuleIsEnabled = true,
                 keyword = "",
                 selectedApp = null,
                 matchField = BookmarkRuleMatchField.TITLE_OR_TEXT,

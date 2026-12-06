@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface SettingsDao {
 
-    @Query("SELECT * FROM ${Constants.Database.SETTINGS_TABLE}")
-    fun fetchSettingsFlow(): Flow<SettingsEntity>
+    @Query("SELECT * FROM ${Constants.Database.SETTINGS_TABLE} LIMIT 1")
+    fun fetchSettingsFlow(): Flow<SettingsEntity?>
 
     @Update
     suspend fun updateSettings(entity: SettingsEntity): Int

@@ -45,7 +45,7 @@ class SettingsMenuRepositoryImpl @Inject constructor(
      */
     override suspend fun fetchAllSettings(): Flow<Result<SettingsModel>> = wrapFlow {
         AppLog.d(TAG, "fetchAllSettings")
-        dataSource.fetchSettingsFlow().map { it.toDomain() }
+        dataSource.fetchSettingsFlow().map { it?.toDomain() ?: SettingsModel() }
     }
 
     /**

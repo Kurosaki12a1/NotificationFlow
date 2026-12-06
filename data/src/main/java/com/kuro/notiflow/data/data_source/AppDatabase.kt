@@ -16,7 +16,7 @@ import com.kuro.notiflow.data.data_source.entity.SettingsEntity
         NotificationEntity::class,
         BookmarkRuleEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 @TypeConverters(ListStringConverter::class)

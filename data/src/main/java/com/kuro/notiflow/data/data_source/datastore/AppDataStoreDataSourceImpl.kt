@@ -11,12 +11,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
+private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = Constants.DataStore.NAME
+)
+
 class AppDataStoreDataSourceImpl @Inject constructor(
     @param:ApplicationContext private val context: Context
 ) : AppDataStoreDataSource {
-    private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(
-        name = Constants.DataStore.NAME
-    )
 
     override fun <T> get(key: Preferences.Key<T>, default: T): Flow<T> {
         return context.appDataStore.data.map { prefs ->

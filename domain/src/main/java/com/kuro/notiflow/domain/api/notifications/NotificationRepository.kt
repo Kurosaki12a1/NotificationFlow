@@ -12,7 +12,10 @@ interface NotificationRepository {
 
     suspend fun addNotification(notification: NotificationModel)
 
-    suspend fun addNotifications(notifications: List<NotificationModel>)
+    suspend fun addNotifications(
+        notifications: List<NotificationModel>,
+        applyPackageFilter: Boolean = true
+    )
 
     suspend fun getNotificationById(id: Long): Result<NotificationModel?>
 

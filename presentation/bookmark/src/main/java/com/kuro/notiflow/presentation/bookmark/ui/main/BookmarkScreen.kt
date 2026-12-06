@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
 import com.kuro.notiflow.domain.utils.AppLog
 import com.kuro.notiflow.navigation.model.Screen
 import com.kuro.notiflow.presentation.bookmark.R
@@ -48,7 +49,7 @@ internal fun BookmarkScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        items(data.itemCount, key = { data[it]?.id ?: 0L }) { index ->
+        items(count = data.itemCount, key = data.itemKey { it.id }) { index ->
             val item = data[index]
             if (item != null) {
                 BookmarkItem(

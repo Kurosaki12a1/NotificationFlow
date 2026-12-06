@@ -234,7 +234,11 @@ private fun PermissionCard(
 }
 
 private fun openNotificationListenerSettings(context: Context) {
-    context.startActivity(PermissionUtils.notificationListenerSettingsIntent())
+    runCatching {
+        context.startActivity(PermissionUtils.notificationListenerSettingsIntent())
+    }.onFailure { ex ->
+        AppLog.e(TAG, "Failed to open notification listener settings", ex)
+    }
 }
 
 private fun completeOnboarding(
